@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Shapes
 import qs.Commons
+import qs.Commons as Commons
 
 // Proton Authenticator mark in one colour, so it follows the theme like the
 // built-in bar icons. Shapes are the official logo's paths
@@ -10,7 +11,7 @@ Item {
   id: root
 
   property real iconSize: Style.font.icon
-  property color color: Color.foreground
+  property color color: Commons.Color.foreground
   property real iconOpacity: 1.0
 
   width: iconSize

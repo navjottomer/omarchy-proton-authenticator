@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Io
 import qs.Ui
 import qs.Commons
+import qs.Commons as Commons
 import "Model.js" as Model
 
 // Proton Authenticator codes in the bar. Clicking the icon opens a
@@ -29,7 +30,7 @@ Panel {
 
   readonly property string ff: bar ? bar.fontFamily : Style.font.family
   readonly property color dimForeground: Qt.darker(barForeground, 1.4)
-  readonly property color urgent: bar ? bar.urgent : Color.urgent
+  readonly property color urgent: bar ? bar.urgent : Commons.Color.urgent
   readonly property bool healthy: svc.ok
 
   implicitWidth: button.implicitWidth
@@ -804,7 +805,7 @@ Panel {
             height: parent.height
             radius: height / 2
             width: parent.width * Math.max(0, Math.min(1, row.st.remaining / row.st.period))
-            color: row.ending ? root.urgent : Color.accent
+            color: row.ending ? root.urgent : Commons.Color.accent
             opacity: 0.85
           }
         }
@@ -857,7 +858,7 @@ Panel {
         anchors.horizontalCenter: parent.horizontalCenter
         topPadding: Style.space(6)
         text: root.lockDamaged ? "󰀦" : "󰌾"
-        color: root.lockDamaged ? root.urgent : Color.accent
+        color: root.lockDamaged ? root.urgent : Commons.Color.accent
         font.family: root.ff
         font.pixelSize: Style.space(34)
       }
