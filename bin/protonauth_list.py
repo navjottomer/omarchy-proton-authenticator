@@ -7,6 +7,7 @@ locally and only re-run this helper when the window runs out."""
 from __future__ import annotations
 
 import argparse
+import base64
 import contextlib
 import json
 import os
@@ -34,10 +35,24 @@ except ImportError as _imp_err:  # reported as JSON by main()
     _IMPORT_ERROR: ImportError | None = _imp_err
 else:
     _IMPORT_ERROR = None
-    # pyotp 2.12 refuses secrets under 112 bits, but many sites still issue
-    # 80-bit ones. The site picks the secret, so accept whatever it issued.
-    if hasattr(pyotp.OTP, "min_secret_length_bits"):
-        pyotp.OTP.min_secret_length_bits = 0
+
+# pyotp 2.12 refuses secrets under 112 bits, but many sites still issue
+# 80-bit ones (RFC 4226's HOTP test key is 160 bits; 80 bits is the common
+# Google Authenticator size). Accept 80 bits and up, refuse anything shorter,
+# with any pyotp version.
+MIN_SECRET_BITS = 80
+if _IMPORT_ERROR is None and hasattr(pyotp.OTP, "min_secret_length_bits"):
+    pyotp.OTP.min_secret_length_bits = MIN_SECRET_BITS
+
+
+def secret_bits(seed: str) -> int:
+    """Key size of a Base32 secret in bits; 0 if it is not valid Base32."""
+    s = "".join(str(seed).split()).upper()
+    s += "=" * (-len(s) % 8)
+    try:
+        return len(base64.b32decode(s)) * 8
+    except (ValueError, TypeError):
+        return 0
 
 DATA_DIR = Path.home() / ".local/share/me.proton.authenticator"
 HKDF_INFO = b"authenticator;storage-key"
@@ -294,6 +309,9 @@ def list_entries(window: int) -> dict:
             # on 1-10 digits) and the period must be usable.
             if not (1 <= digits <= 10 and 1 <= period <= 86400):
                 raise Err("UNSUPPORTED_SCHEMA", f"unsupported digits/period for {issuer or entry_id}")
+            if secret_bits(seed) < MIN_SECRET_BITS:
+                raise Err("UNSUPPORTED_SCHEMA",
+                          f"secret shorter than {MIN_SECRET_BITS} bits for {issuer or entry_id}")
             totp = pyotp.TOTP(seed, digits=digits, interval=period)
             entries.append(
                 {
