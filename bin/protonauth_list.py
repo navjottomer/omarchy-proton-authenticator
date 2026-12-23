@@ -34,6 +34,10 @@ except ImportError as _imp_err:  # reported as JSON by main()
     _IMPORT_ERROR: ImportError | None = _imp_err
 else:
     _IMPORT_ERROR = None
+    # pyotp 2.12 refuses secrets under 112 bits, but many sites still issue
+    # 80-bit ones. The site picks the secret, so accept whatever it issued.
+    if hasattr(pyotp.OTP, "min_secret_length_bits"):
+        pyotp.OTP.min_secret_length_bits = 0
 
 DATA_DIR = Path.home() / ".local/share/me.proton.authenticator"
 HKDF_INFO = b"authenticator;storage-key"
